@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>Environment Variables Demo</h1>
+    <div id="env-display"></div>
+    
+    <script>
+        // Demo script to load and use environment variables from .env file
+        async function loadEnv() {
+            try {
+                const response = await fetch('.env');
+                const text = await response.text();
+                const envVars = {};
+                
+                // Parse the .env file
+                const lines = text.split('\n');
+                lines.forEach(line => {
+                    const [key, ...valueParts] = line.split('=');
+                    if (key && valueParts.length > 0) {
+                        envVars[key.trim()] = valueParts.join('=').trim();
+                    }
+                });
+                
+                // Use the environment variables
+                const display = document.getElementById('env-display');
+                display.innerHTML = `
+                    <p><strong>API Key:</strong> ${envVars.API_KEY}</p>
+                    <p><strong>User Name:</strong> ${envVars.USER_NAME}</p>
+                    <p><strong>App Version:</strong> ${envVars.APP_VERSION}</p>
+                    <p><strong>Database URL:</strong> ${envVars.DATABASE_URL}</p>
+                    <p><strong>Secret Token:</strong> ${envVars.SECRET_TOKEN}</p>
+                `;
+                
+                // Demo usage: log to console
+                console.log('Loaded environment variables:', envVars);
+                
+                // Example usage in a function
+                function connectToDatabase() {
+                    console.log(`Connecting to database at ${envVars.DATABASE_URL} with user ${envVars.USER_NAME}`);
+                }
+                
+                connectToDatabase();
+                
+            } catch (error) {
+                console.error('Error loading .env file:', error);
+                document.getElementById('env-display').innerHTML = '<p>Error loading environment variables.</p>';
+            }
+        }
+        
+        // Load env on page load
+        loadEnv();
+    </script>
+</body>
+</html>
